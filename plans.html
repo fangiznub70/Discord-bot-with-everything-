@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Choose a Plan{% endblock %}
+
+{% block content %}
+<section class="plans-hero">
+  <h1>Simple, transparent pricing</h1>
+  <p class="subtitle">Buy credits once. They never expire.</p>
+</section>
+
+<div class="plans-grid">
+  {% for plan in plans %}
+  <div class="plan-card {% if plan.slug == 'pro' %}featured{% endif %}">
+    {% if plan.slug == 'pro' %}<span class="badge">Most popular</span>{% endif %}
+    <h2>{{ plan.name }}</h2>
+    <div class="price-block">
+      <span class="price-inr">₹{{ plan.inr }}</span>
+      <span class="price-sep">/</span>
+      <span class="price-usd">${{ plan.usd }}</span>
+    </div>
+    <p class="credits-label"><strong>{{ plan.credits }}</strong> AI messages</p>
+
+    <ul class="features">
+      <li>✓ Mistral AI responses</li>
+      <li>✓ Discord bot access</li>
+      <li>✓ Credits never expire</li>
+      {% if plan.slug != 'free' %}
+      <li>✓ Priority response speed</li>
+      {% endif %}
+      {% if plan.slug == 'ultra' %}
+      <li>✓ Longer context window</li>
+      {% endif %}
+    </ul>
+
+    {% if plan.slug == 'free' %}
+      <a class="btn btn-secondary" href="{% url 'register' %}">Get started free</a>
+    {% else %}
+      {% if user.is_authenticated %}
+        <div class="gateway-buttons">
+          <a class="btn btn-razorpay" href="{% url 'razorpay_checkout' plan.slug %}">
+            Pay with Razorpay (₹{{ plan.inr }})
+          </a>
+          <a class="btn btn-stripe" href="{% url 'stripe_checkout' plan.slug %}">
+            Pay with Stripe (${{ plan.usd }})
+          </a>
+        </div>
+      {% else %}
+        <a class="btn btn-primary" href="{% url 'login' %}?next={% url 'plans' %}">
+          Login to purchase
+        </a>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<p class="gateway-note">
+  India users → Razorpay (UPI, cards, netbanking) &nbsp;|&nbsp;
+  International → Stripe (cards, Apple Pay, Google Pay)
+</p>
+
+<style>
+.plans-hero { text-align:center; padding:3rem 1rem 1.5rem; }
+.plans-hero h1 { font-size:2.2rem; font-weight:700; margin:0 0 .5rem; }
+.subtitle { color:#666; font-size:1.1rem; }
+.plans-grid { display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; padding:2rem 1rem; }
+.plan-card { background:#fff; border:1.5px solid #e5e7eb; border-radius:16px; padding:2rem; width:280px; position:relative; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+.plan-card.featured { border-color:#5865F2; box-shadow:0 4px 24px rgba(88,101,242,.18); }
+.badge { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:#5865F2; color:#fff; font-size:.75rem; font-weight:600; padding:.25rem .9rem; border-radius:99px; }
+.plan-card h2 { font-size:1.4rem; margin:0 0 .75rem; }
+.price-block { font-size:1.05rem; color:#444; margin-bottom:.5rem; }
+.price-inr { font-size:1.6rem; font-weight:700; color:#111; }
+.price-usd { font-size:1.1rem; color:#888; }
+.price-sep  { color:#bbb; margin:0 .3rem; }
+.credits-label { color:#555; margin-bottom:1.2rem; }
+.features { list-style:none; padding:0; margin:0 0 1.5rem; color:#444; }
+.features li { padding:.3rem 0; font-size:.95rem; }
+.btn { display:block; text-align:center; padding:.75rem 1rem; border-radius:10px; font-weight:600; font-size:.95rem; text-decoration:none; cursor:pointer; margin-bottom:.6rem; }
+.btn-primary   { background:#5865F2; color:#fff; }
+.btn-secondary { background:#f3f4f6; color:#333; }
+.btn-razorpay  { background:#0d6efd; color:#fff; }
+.btn-stripe    { background:#635bff; color:#fff; }
+.gateway-note  { text-align:center; color:#888; font-size:.85rem; padding-bottom:2rem; }
+</style>
+{% endblock %}
